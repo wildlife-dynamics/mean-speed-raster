@@ -44,11 +44,14 @@ from ecoscope.platform.tasks.transformation import (
 from ecoscope.platform.tasks.transformation import apply_color_map as apply_color_map
 from ecoscope.platform.tasks.transformation import map_columns as map_columns
 from ecoscope.platform.tasks.transformation import sort_values as sort_values
-from ecoscope_workflows_ext_ste.tasks.results import (
+from ecoscope_workflows_ext_custom.tasks.analysis import (
     generate_ecograph_gdf as generate_ecograph_gdf,
 )
-from ecoscope_workflows_ext_ste.tasks.spatial_operations import (
-    compute_view_state_from_gdf as compute_view_state_from_gdf,
+from ecoscope_workflows_ext_custom.tasks.results import (
+    fit_map_to_data as fit_map_to_data,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
+    view_state_from_gdf_pydeck as view_state_from_gdf_pydeck,
 )
 from wt_contracts import validate as _validate
 from wt_task import task
@@ -444,7 +447,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     view_state_from_gdf = (
-        task(compute_view_state_from_gdf)
+        task(view_state_from_gdf_pydeck)
         .validate()
         .set_task_instance_id("view_state_from_gdf")
         .handle_errors()
@@ -482,6 +485,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="geoparquet",
             filename=None,
+            sanitize=True,
+            columns=None,
             **(params.get("persist_ecograph") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=ecograph_gdf)
@@ -522,6 +527,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             df=relocs,
             filetype="geoparquet",
             filename=None,
+            columns=None,
+            sanitize=True,
             **(params.get("persist_relocs") or {}),
         )
         .call()
@@ -545,6 +552,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             df=columns,
             filetype="geoparquet",
             filename=None,
+            columns=None,
+            sanitize=True,
             **(params.get("persist_trajectories") or {}),
         )
         .call()
@@ -597,6 +606,43 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
     )
 
+    fit_map_by_group = (
+        task(groupbykey)
+        .validate()
+        .set_task_instance_id("fit_map_by_group")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            iterables=[draw_ecograph_map, geojson_layer],
+            **(params.get("fit_map_by_group") or {}),
+        )
+        .call()
+    )
+
+    fit_ecograph_map = (
+        task(fit_map_to_data)
+        .validate()
+        .set_task_instance_id("fit_ecograph_map")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(padding=0.1, max_zoom=18, **(params.get("fit_ecograph_map") or {}))
+        .mapvalues(argnames=["map_html", "geo_layers"], argvalues=fit_map_by_group)
+    )
+
     persist_ecograph_map = (
         task(persist_text)
         .validate()
@@ -614,7 +660,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             **(params.get("persist_ecograph_map") or {}),
         )
-        .mapvalues(argnames=["text"], argvalues=draw_ecograph_map)
+        .mapvalues(argnames=["text"], argvalues=fit_ecograph_map)
     )
 
     ecograph_widget = (

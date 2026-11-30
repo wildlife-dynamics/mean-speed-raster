@@ -1,14 +1,41 @@
-designer-run:
-  name: mean-speed-raster
-  description: The values used with ▶ Run in the designer.
+# Test cases for dev/pytest-cli.sh (and CI). With mock_io, EarthRanger is not called:
+# get_subjectgroup_observations returns the Sample EarthRanger observations recorded in
+# dev/mock-io/ (re-record with dev/record_mock_observations.py). The group and time range
+# below match that recording: Kruger Collars, June 2025.
+
+sample-er-mock:
+  name: Sample EarthRanger (recorded)
+  description: Kruger Collars (6 subjects) for June 2025, replayed from a Sample EarthRanger recording; runs in CI.
+  mock_io: true
   params:
     er_connection:
       data_source:
-        name: Amboseli Trust for Elephants
+        name: Sample EarthRanger
     workflow_details:
-      name: samplle
+      name: Mean Speed Raster - Kruger sample
+      description: Sample EarthRanger data for testing
     time_range:
-      since: '2026-10-15T00:00:00'
-      until: '2026-11-14T23:59:59'
+      since: '2025-06-01T00:00:00'
+      until: '2025-06-30T23:59:59'
     subjectgroup_observations:
-      subject_group_name: Elephants - ATE
+      subject_group_name: Kruger Collars
+
+sample-er-mock-by-subject:
+  name: Sample EarthRanger (recorded), one view per subject
+  description: Same recording grouped by subject name, so each of the 6 subjects gets its own map view.
+  mock_io: true
+  params:
+    er_connection:
+      data_source:
+        name: Sample EarthRanger
+    workflow_details:
+      name: Mean Speed Raster - Kruger by subject
+      description: Sample EarthRanger data for testing
+    time_range:
+      since: '2025-06-01T00:00:00'
+      until: '2025-06-30T23:59:59'
+    groupers:
+      groupers:
+      - index_name: subject_name
+    subjectgroup_observations:
+      subject_group_name: Kruger Collars
