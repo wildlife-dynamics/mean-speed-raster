@@ -28,25 +28,27 @@ interactive map — one view per subject, or one view for the whole group.
 | 13 | **Sort Ecograph Values** | Sorts cells by speed, lowest first, so the classes and colours come out in order. |
 | 14 | **Apply Classification** | Bins speeds into 5 equal-interval classes labelled with their ranges (e.g. `0.1 - 1.2`). |
 | 15 | **Apply Color Map** | Colours the classes with `RdYlGn_r`: green = slow, red = fast. |
-| 16 | **Create Geojson Layer** | Draws the cells (55% opacity, thin black outlines, class shown on hover) with a legend. |
-| 17 | **Compute View State From Gdf** | Centres and zooms each map on its cells. |
-| 18 | **Persist Ecograph** | Saves each view's cells as GeoParquet. |
-| 19 | **Create Files Single View** | Attaches each GeoParquet to its own dashboard view. |
-| 20 | **Persist Relocations** | Saves all cleaned fixes as GeoParquet. |
-| 21 | **Persist Trajectories** | Saves all filtered segments as GeoParquet. |
-| 22 | **Pair up geo_layers, view_state by group** | Matches each view's layer with its map view. |
-| 23 | **Draw Ecograph Map** | Renders each view's map as HTML (legend bottom-right). |
-| 24 | **Persist Ecograph Map** | Saves each map HTML. |
-| 25 | **Create Ecograph Widget Single View** | Makes a "Map" widget for each view. |
-| 26 | **Merge Widget Views** | Combines them into one grouped "Map" widget. |
-| 27 | **Gather Dashboard** | Builds the single dashboard: the map widget plus each view's GeoParquet. |
+| 16 | **Convert Ecograph CRS** | Reprojects each view's cells to WGS84 for the map. |
+| 17 | **Persist Ecograph for Map** | Saves each view's coloured cells as GeoArrow parquet for the map to load. |
+| 18 | **Combine Ecograph and Data URL** | Pairs each view's cells with their saved file. |
+| 19 | **Create Ecograph Polygon Layer** | Draws the cells (55% opacity, thin black outlines, class shown on hover) with a legend. |
+| 20 | **Compute View State From Gdf** | Centres and zooms each map on its cells. |
+| 21 | **Persist Ecograph** | Saves each view's cells as GeoParquet. |
+| 22 | **Create Files Single View** | Attaches each GeoParquet to its own dashboard view. |
+| 23 | **Persist Relocations** | Saves all cleaned fixes as GeoParquet. |
+| 24 | **Persist Trajectories** | Saves all filtered segments as GeoParquet. |
+| 25 | **Pair up geo_layers, view_state by group** | Matches each view's layer with its map view. |
+| 26 | **Draw Ecograph Map** | Builds each view's interactive map (legend bottom-right). |
+| 27 | **Create Ecograph Widget Single View** | Makes a "Map" widget for each view. |
+| 28 | **Merge Widget Views** | Combines them into one grouped "Map" widget. |
+| 29 | **Gather Dashboard** | Builds the single dashboard: the map widget plus each view's GeoParquet. |
 
 ## Outputs
 
 - **Dashboard** with one **Map** widget. With "Group by → Subject Name", a selector switches between subjects; each view has its own map and its own ecograph GeoParquet download.
 - **Files** in the results folder (`ECOSCOPE_WORKFLOWS_RESULTS`):
   - one ecograph GeoParquet per view — columns `value` (mean speed, km/h) and polygon `geometry` in the tracks' UTM zone;
-  - one map HTML per view;
+  - one GeoArrow parquet per view, loaded by the map;
   - the cleaned relocations and the filtered trajectories, each as one GeoParquet for the whole group.
 
 ## Requirements
