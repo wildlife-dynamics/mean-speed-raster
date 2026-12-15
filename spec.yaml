@@ -264,6 +264,20 @@ workflow:
     - df
     argvalues: ${{ workflow.color_map.return }}
 
+- name: Gate Ecograph for Map
+  id: ecograph_for_map
+  task: maybe_skip_df
+  skipif:
+    conditions:
+    - any_is_empty_df
+    - any_dependency_skipped
+    - all_geometry_are_none
+  partial:
+    skip: false
+  mapvalues:
+    argnames: df
+    argvalues: ${{ workflow.ecograph_crs.return }}
+
 - name: Persist Ecograph for Map
   id: persist_ecograph_map_parquet
   task: persist_geoarrow_for_pydeck
@@ -278,18 +292,17 @@ workflow:
   mapvalues:
     argnames:
     - gdf
-    argvalues: ${{ workflow.ecograph_crs.return }}
+    argvalues: ${{ workflow.ecograph_for_map.return }}
 
 - name: Combine Ecograph and Data URL
   id: combine_ecograph_gdf_and_url
-  task: groupbykey
+  task: groupbykey_passthrough_skip
   skipif:
     conditions:
-    - any_keyed_iterables_are_skips
-    unpack_depth: 1
+    - never
   partial:
     iterables:
-    - ${{ workflow.ecograph_crs.return }}
+    - ${{ workflow.ecograph_for_map.return }}
     - ${{ workflow.persist_ecograph_map_parquet.return }}
 
 - name: Create Ecograph Polygon Layer
@@ -343,7 +356,7 @@ workflow:
   mapvalues:
     argnames:
     - gdf
-    argvalues: ${{ workflow.color_map.return }}
+    argvalues: ${{ workflow.ecograph_for_map.return }}
 
 - name: Persist Ecograph
   id: persist_ecograph
@@ -392,7 +405,10 @@ workflow:
 
 - name: Pair up geo_layers, view_state by group
   id: draw_ecograph_map_by_group
-  task: groupbykey
+  task: groupbykey_passthrough_skip
+  skipif:
+    conditions:
+    - never
   partial:
     iterables:
     - ${{ workflow.geojson_layer.return }}
