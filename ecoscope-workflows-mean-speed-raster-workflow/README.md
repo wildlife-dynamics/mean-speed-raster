@@ -5,23 +5,24 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 3b0df12afd5122ac058ece738d080941c8f8ed7844bc9dde9c1aa9906df57574
-artifacts_sha256_strict: 733db7a034101c13af9c6c60afa088c0ec04ffcae419e2b9fbc33ca0ada8758e
+artifacts_sha256_basic: 1631efdf7b3af32e359ff4d35f19337c56055a5eb8c41830305fe670ef4b0344
+artifacts_sha256_strict: 5aca9a35997f72ff09c72730db58afd3574b3a3ea4b33472c7c42e09c6b662c7
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.42.0}
+  version: {version: ==2.49.1}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-custom
-  version: {version: ==0.2.2}
+  version: {version: ==0.3.8}
 params_sha256: e6df1678df1d9a38dbfbc36802bdbe3a2780304bd2a03c6f44cf37233d7dcf73
-spec_sha256: 2743229196dca0dcabcd7bd26ef245aab4d0c8d7de5a915c25ec575e61e8119a
+spec_sha256: 508b66aa7664b283d709a93caf538faa158da5ab00dd572b8742d4fa01076324
 
 ```
 
 # ecoscope-workflows-mean-speed-raster-workflow
 
 ![](graph.png)
+
