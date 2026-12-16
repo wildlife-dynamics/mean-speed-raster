@@ -43,7 +43,7 @@ metadata:
 
 requirements:
 - name: ecoscope-platform
-  version: ">=2.43.0,<3.0.0"
+  version: ">=2.49.0,<3.0.0"
   channel: https://repo.prefix.dev/ecoscope-workflows/
 
 - name: pydeck
@@ -51,7 +51,7 @@ requirements:
   channel: conda-forge
 
 - name: ecoscope-workflows-ext-custom
-  version: ==0.2.2
+  version: ==0.3.8
   channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 task-instance-defaults:
@@ -236,6 +236,7 @@ workflow:
     classification_options:
       scheme: equal_interval
       k: 5
+    no_data_label: null
   mapvalues:
     argnames:
     - df
@@ -248,6 +249,8 @@ workflow:
     input_column_name: value_bins
     colormap: RdYlGn_r
     output_column_name: value_colors
+    no_data_color: null
+    no_data_value: null
   mapvalues:
     argnames:
     - df
