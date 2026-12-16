@@ -74,7 +74,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -82,6 +81,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -91,7 +91,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_connection")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -99,6 +98,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_connection") or {}))
         .call()
     )
@@ -108,7 +108,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -116,6 +115,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_format="%d %b %Y %H:%M:%S", **(params.get("time_range") or {}))
         .call()
     )
@@ -125,7 +125,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -133,6 +132,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("groupers") or {}))
         .call()
     )
@@ -142,7 +142,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("subjectgroup_observations")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -150,6 +149,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_connection,
             time_range=time_range,
@@ -163,12 +163,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del er_connection
+
     base_maps = (
         task(set_base_maps)
         .validate()
         .set_task_instance_id("base_maps")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -176,6 +177,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("base_maps") or {}))
         .call()
     )
@@ -185,7 +187,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("relocs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -193,6 +194,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             observations=subjectgroup_observations,
             relocs_columns=[
@@ -216,12 +218,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del subjectgroup_observations
+
     relocs_to_traj = (
         task(relocations_to_trajectory)
         .validate()
         .set_task_instance_id("relocs_to_traj")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -229,6 +232,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(relocations=relocs, **(params.get("relocs_to_traj") or {}))
         .call()
     )
@@ -238,7 +242,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("temporal_index")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -246,6 +249,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=relocs_to_traj,
             groupers=groupers,
@@ -257,12 +261,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del relocs_to_traj
+
     columns = (
         task(map_columns)
         .validate()
         .set_task_instance_id("columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -270,6 +275,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=temporal_index,
             rename_columns={"extra__name": "subject_name"},
@@ -282,12 +288,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del temporal_index
+
     groups = (
         task(split_groups)
         .validate()
         .set_task_instance_id("groups")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -295,6 +302,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(groupers=groupers, df=columns, **(params.get("groups") or {}))
         .call()
     )
@@ -304,7 +312,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("ecograph_gdf")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -312,6 +319,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             movement_covariate="speed",
             network_metric=None,
@@ -326,12 +334,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["gdf"], argvalues=groups)
     )
 
+    del groups
+
     sort_ecograph = (
         task(sort_values)
         .validate()
         .set_task_instance_id("sort_ecograph")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -339,6 +348,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             column_name="value",
             ascending=True,
@@ -353,7 +363,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("classification")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -361,6 +370,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             input_column_name="value",
             output_column_name="value_bins",
@@ -377,12 +387,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=sort_ecograph)
     )
 
+    del sort_ecograph
+
     color_map = (
         task(apply_color_map)
         .validate()
         .set_task_instance_id("color_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -390,6 +401,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             input_column_name="value_bins",
             colormap="RdYlGn_r",
@@ -401,12 +413,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=classification)
     )
 
+    del classification
+
     ecograph_crs = (
         task(convert_crs)
         .validate()
         .set_task_instance_id("ecograph_crs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -414,16 +427,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(crs="EPSG:4326", **(params.get("ecograph_crs") or {}))
         .mapvalues(argnames=["df"], argvalues=color_map)
     )
+
+    del color_map
 
     ecograph_for_map = (
         task(maybe_skip_df)
         .validate()
         .set_task_instance_id("ecograph_for_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -432,16 +447,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(skip=False, **(params.get("ecograph_for_map") or {}))
         .mapvalues(argnames=["df"], argvalues=ecograph_crs)
     )
+
+    del ecograph_crs
 
     persist_ecograph_map_parquet = (
         task(persist_geoarrow_for_pydeck)
         .validate()
         .set_task_instance_id("persist_ecograph_map_parquet")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -450,6 +467,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename=None,
@@ -463,13 +481,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("combine_ecograph_gdf_and_url")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             iterables=[ecograph_for_map, persist_ecograph_map_parquet],
             **(params.get("combine_ecograph_gdf_and_url") or {}),
@@ -477,12 +495,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del persist_ecograph_map_parquet
+
     geojson_layer = (
         task(create_geoarrow_polygon_layer)
         .validate()
         .set_task_instance_id("geojson_layer")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -491,6 +510,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             legend={
                 "title": "Mean Speed Raster (Km/h)",
@@ -527,12 +547,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
     )
 
+    del combine_ecograph_gdf_and_url
+
     view_state_from_gdf = (
         task(view_state_from_gdf_pydeck)
         .validate()
         .set_task_instance_id("view_state_from_gdf")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -540,6 +561,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             pitch=0,
             bearing=0,
@@ -549,12 +571,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["gdf"], argvalues=ecograph_for_map)
     )
 
+    del ecograph_for_map
+
     persist_ecograph = (
         task(persist_df)
         .validate()
         .set_task_instance_id("persist_ecograph")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -562,6 +585,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="geoparquet",
@@ -573,12 +597,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["df"], argvalues=ecograph_gdf)
     )
 
+    del ecograph_gdf
+
     files_single_view = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("files_single_view")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -586,16 +611,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("files_single_view") or {}))
         .map(argnames=["view", "files"], argvalues=persist_ecograph)
     )
+
+    del persist_ecograph
 
     persist_relocs = (
         task(persist_df)
         .validate()
         .set_task_instance_id("persist_relocs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -603,6 +630,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             df=relocs,
@@ -615,12 +643,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del relocs, persist_relocs
+
     persist_trajectories = (
         task(persist_df)
         .validate()
         .set_task_instance_id("persist_trajectories")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -628,6 +657,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             df=columns,
@@ -640,18 +670,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del columns, persist_trajectories
+
     draw_ecograph_map_by_group = (
         task(groupbykey_passthrough_skip)
         .validate()
         .set_task_instance_id("draw_ecograph_map_by_group")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             iterables=[geojson_layer, view_state_from_gdf],
             **(params.get("draw_ecograph_map_by_group") or {}),
@@ -659,12 +691,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del geojson_layer, view_state_from_gdf
+
     draw_ecograph_map = (
         task(draw_map)
         .validate()
         .set_task_instance_id("draw_ecograph_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -672,6 +705,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             tile_layers=base_maps,
             static=False,
@@ -686,28 +720,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
     )
 
+    del base_maps, draw_ecograph_map_by_group
+
     ecograph_widget = (
         task(create_map_v2_widget_single_view)
         .validate()
         .set_task_instance_id("ecograph_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(title="Map", **(params.get("ecograph_widget") or {}))
         .map(argnames=["view", "data"], argvalues=draw_ecograph_map)
     )
+
+    del draw_ecograph_map
 
     merged_widget_views = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("merged_widget_views")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -715,16 +752,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(widgets=ecograph_widget, **(params.get("merged_widget_views") or {}))
         .call()
     )
+
+    del ecograph_widget
 
     dashboard = (
         task(gather_dashboard)
         .validate()
         .set_task_instance_id("dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -732,6 +771,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             time_range=time_range,
             details=workflow_details,
@@ -742,5 +782,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .call()
     )
+
+    del workflow_details, time_range, groupers, files_single_view, merged_widget_views
 
     return dashboard

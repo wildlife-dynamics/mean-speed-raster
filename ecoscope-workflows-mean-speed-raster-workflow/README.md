@@ -5,8 +5,8 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 20a84bc87a847bac53501feac2718cf3baa1443099058dbe988116888f644cf3
-artifacts_sha256_strict: c6890e9e4a6efb8e8f66c0ca642c0f715d74ee18ea30e7ee100db34a14d051f3
+artifacts_sha256_basic: 1631efdf7b3af32e359ff4d35f19337c56055a5eb8c41830305fe670ef4b0344
+artifacts_sha256_strict: 5aca9a35997f72ff09c72730db58afd3574b3a3ea4b33472c7c42e09c6b662c7
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
@@ -18,10 +18,11 @@ installed_requirements:
   name: ecoscope-workflows-ext-custom
   version: {version: ==0.3.8}
 params_sha256: e6df1678df1d9a38dbfbc36802bdbe3a2780304bd2a03c6f44cf37233d7dcf73
-spec_sha256: 42ab24bbda3cc80cb0c57d2bf456fb2b13360079b381d117957b88927989a2e2
+spec_sha256: 508b66aa7664b283d709a93caf538faa158da5ab00dd572b8742d4fa01076324
 
 ```
 
 # ecoscope-workflows-mean-speed-raster-workflow
 
 ![](graph.png)
+
