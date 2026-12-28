@@ -40,6 +40,8 @@ metadata:
   readme: README.md
   keywords: [movement, speed, ecograph, raster, grid, trajectories, earthranger]
   thumbnail: resources/thumbnail.png
+  preview_images:
+    - resources/preview-overview.png
 
 requirements:
 - name: ecoscope-platform
